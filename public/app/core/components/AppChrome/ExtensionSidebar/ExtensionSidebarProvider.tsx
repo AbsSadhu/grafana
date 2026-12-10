@@ -64,9 +64,9 @@ import {
   subscribeToExtensionSidebarPresentation,
 } from './extensionSidebarLayout';
 import {
-  EXTENSION_SIDEBAR_DOCKED_LOCAL_STORAGE_KEY,
   getComponentMetaFromComponentId,
   getStoredOpenExtensionSidebarComponentIds,
+  storeOpenExtensionSidebarComponentIds,
 } from './extensionSidebarUtils';
 
 const EXTENSION_SIDEBAR_WIDTH_LOCAL_STORAGE_KEY = 'grafana.navigation.extensionSidebarWidth';
@@ -494,7 +494,7 @@ export const ExtensionSidebarContextProvider = ({ children }: ExtensionSidebarCo
   // from it below.
   const [openComponents, setOpenState] = useState<OpenComponent[]>(() =>
     keepOpenComponents(
-      getStoredOpenExtensionSidebarComponentIds(false).map((componentId) => ({ componentId })),
+      getStoredOpenExtensionSidebarComponentIds(canHaveMultiple).map((componentId) => ({ componentId })),
       placementOf,
       { multiple: canHaveMultiple }
     )
@@ -734,7 +734,7 @@ export const ExtensionSidebarContextProvider = ({ children }: ExtensionSidebarCo
     }
     const current = openComponents.map((component) => component.componentId);
     const restored = reportedComponentIds.current === undefined;
-    const previous = reportedComponentIds.current ?? getStoredOpenExtensionSidebarComponentIds(false);
+    const previous = reportedComponentIds.current ?? getStoredOpenExtensionSidebarComponentIds(canHaveMultiple);
     reportedComponentIds.current = current;
     const report = (componentId: string, opened: boolean) => {
       const componentMeta = getComponentMetaFromComponentId(componentId);
@@ -752,14 +752,9 @@ export const ExtensionSidebarContextProvider = ({ children }: ExtensionSidebarCo
     };
     current.filter((id) => restored || !previous.includes(id)).forEach((id) => report(id, true));
     previous.filter((id) => !current.includes(id)).forEach((id) => report(id, false));
-    // The newest sidebar is saved, which is what a reload restores.
-    const newest = current[current.length - 1];
-    if (newest) {
-      store.set(EXTENSION_SIDEBAR_DOCKED_LOCAL_STORAGE_KEY, newest);
-    } else {
-      store.delete(EXTENSION_SIDEBAR_DOCKED_LOCAL_STORAGE_KEY);
-    }
-  }, [openComponents, isLoading]);
+    // What the user has open is saved.
+    storeOpenExtensionSidebarComponentIds(current, canHaveMultiple);
+  }, [openComponents, isLoading, canHaveMultiple]);
 
   return (
     <ExtensionSidebarContext.Provider
