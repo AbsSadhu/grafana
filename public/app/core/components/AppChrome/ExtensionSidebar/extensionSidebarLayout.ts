@@ -23,13 +23,13 @@ const LEGACY_PRESENTATION_LOCAL_STORAGE_KEY = 'grafana.navigation.extensionSideb
  * Plugins that draw their own floating surface and drag handle, and can dock again through the restricted
  * `extensionSidebar` API. Any other sidebar plugin always docks.
  */
-const FLOATING_EXTENSION_SIDEBAR_PLUGINS = ['grafana-assistant-app'];
+const FLOATING_EXTENSION_SIDEBAR_PLUGINS = ['grafana-assistant-app', 'grafana-pathfinder-app'];
 
 /**
  * Plugins that may dock on the left or at the bottom as well as on the right, and move there through the restricted
  * `extensionSidebar` API. Each remembers its own side. Any other sidebar plugin always docks on the right.
  */
-const DOCK_SIDE_EXTENSION_SIDEBAR_PLUGINS = ['grafana-assistant-app'];
+const DOCK_SIDE_EXTENSION_SIDEBAR_PLUGINS = ['grafana-assistant-app', 'grafana-pathfinder-app'];
 
 /**
  * The plugin whose side and layout the unscoped functions and the older storage keys hold: the Assistant, the one
@@ -140,12 +140,21 @@ export function canFloatExtensionSidebar(): boolean {
 
 /**
  * Whether the user may dock the sidebar on the left or at the bottom, move it from the Chat button's menu, and pop
- * it up: `grafana.extensionSidebarPlacements`, on top of floating's flag, which the other edges need.
+ * it up: `grafana.extensionSidebarPlacements`, on top of floating's flag, which the other edges need. It does not
+ * allow a second sidebar open: see `canHaveMultipleExtensionSidebars`.
  */
 export function canPlaceExtensionSidebar(): boolean {
   return (
     canFloatExtensionSidebar() &&
     getFeatureFlagClient().getBooleanValue(FlagKeys.GrafanaExtensionSidebarPlacements, false)
+  );
+}
+
+/** Whether two sidebars may be open at once: `grafana.extensionSidebarMultiple`, on top of the two flags above. */
+export function canHaveMultipleExtensionSidebars(): boolean {
+  return (
+    canPlaceExtensionSidebar() &&
+    getFeatureFlagClient().getBooleanValue(FlagKeys.GrafanaExtensionSidebarMultiple, false)
   );
 }
 

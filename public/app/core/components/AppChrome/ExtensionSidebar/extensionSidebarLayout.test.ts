@@ -363,6 +363,7 @@ describe('extensionSidebarLayout', () => {
     it('applies the left only while the sidebar can float, and only to a plugin that may choose its side', () => {
       expect(resolveExtensionSidebarDockSide('left', true, ASSISTANT)).toBe('left');
       expect(resolveExtensionSidebarDockSide('left', false, ASSISTANT)).toBe('right');
+      expect(resolveExtensionSidebarDockSide('left', true, 'grafana-pathfinder-app')).toBe('left');
       expect(resolveExtensionSidebarDockSide('left', true, 'grafana-dash-app')).toBe('right');
       expect(resolveExtensionSidebarDockSide('left', true, undefined)).toBe('right');
       expect(resolveExtensionSidebarDockSide('right', true, ASSISTANT)).toBe('right');
@@ -380,6 +381,7 @@ describe('extensionSidebarLayout', () => {
     it('applies the bottom only while the sidebar can float, and only to a plugin that may choose its side', () => {
       expect(resolveExtensionSidebarDockSide('bottom', true, ASSISTANT)).toBe('bottom');
       expect(resolveExtensionSidebarDockSide('bottom', false, ASSISTANT)).toBe('right');
+      expect(resolveExtensionSidebarDockSide('bottom', true, 'grafana-pathfinder-app')).toBe('bottom');
       expect(resolveExtensionSidebarDockSide('bottom', true, 'grafana-dash-app')).toBe('right');
       expect(resolveExtensionSidebarDockSide('bottom', true, undefined)).toBe('right');
     });
@@ -485,6 +487,23 @@ describe('extensionSidebarLayout', () => {
     it('docks another plugin than the Assistant until it asks to float', () => {
       expect(getRequestedExtensionSidebarPresentation(PATHFINDER)).toBe('docked');
       expect(getRequestedExtensionSidebarPresentation(ASSISTANT)).toBe('floating');
+    });
+
+    it("moves only the named plugin's sidebar, and remembers which one moved", () => {
+      setExtensionSidebarPlacement('left', 'chat_menu', ASSISTANT);
+
+      setExtensionSidebarPlacement('bottom', 'plugin', PATHFINDER);
+
+      expect(getExtensionSidebarPlacement(PATHFINDER)).toBe('bottom');
+      expect(getExtensionSidebarPlacement(ASSISTANT)).toBe('left');
+      expect(getLastMovedExtensionSidebarPlugin()?.pluginId).toBe(PATHFINDER);
+    });
+
+    it("floats Pathfinder through core, as the Assistant's sidebar floats", () => {
+      setExtensionSidebarPlacement('floating', 'plugin', PATHFINDER);
+
+      expect(getExtensionSidebarPlacement(PATHFINDER)).toBe('floating');
+      expect(getEffectiveExtensionSidebarPresentation(PATHFINDER)).toBe('floating');
     });
 
     it('never floats a plugin with no floating surface of its own, and keeps it on the right', () => {
