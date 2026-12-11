@@ -140,7 +140,7 @@ func TestIntegrationProvisioning_JobValidationConfiguredResources(t *testing.T) 
 				},
 			}
 
-			_, err := helper.Jobs.Resource.Create(t.Context(), jobObj, metav1.CreateOptions{})
+			created, err := helper.Jobs.Resource.Create(t.Context(), jobObj, metav1.CreateOptions{})
 			if tt.wantAccepted {
 				// Authorization runs after validation. The config-added kind is not served, so the
 				// authorizer may still refuse the job. Forbidden therefore also means the job passed
@@ -151,7 +151,7 @@ func TestIntegrationProvisioning_JobValidationConfiguredResources(t *testing.T) 
 				}
 				// Best-effort cleanup: the job controller reconciles the new job concurrently, so a
 				// delete can race with a status update. Admission acceptance is the assertion here.
-				_ = helper.Jobs.Resource.Delete(t.Context(), name, metav1.DeleteOptions{})
+				_ = helper.Jobs.Resource.Delete(t.Context(), created.GetName(), metav1.DeleteOptions{})
 				return
 			}
 

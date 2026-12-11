@@ -113,7 +113,7 @@ func TestIntegrationProvisioning_JobValidationCollectionGroup(t *testing.T) {
 				},
 			}
 
-			_, err := helper.Jobs.Resource.Create(t.Context(), jobObj, metav1.CreateOptions{})
+			created, err := helper.Jobs.Resource.Create(t.Context(), jobObj, metav1.CreateOptions{})
 			if tt.wantAccepted {
 				// Authorization runs after validation, and this suite disables the export flag, so
 				// the job is refused there. That refusal means the job passed validation, which is
@@ -124,7 +124,7 @@ func TestIntegrationProvisioning_JobValidationCollectionGroup(t *testing.T) {
 					return
 				}
 				// Best-effort: the delete races the controller's status update.
-				_ = helper.Jobs.Resource.Delete(t.Context(), name, metav1.DeleteOptions{})
+				_ = helper.Jobs.Resource.Delete(t.Context(), created.GetName(), metav1.DeleteOptions{})
 				return
 			}
 
